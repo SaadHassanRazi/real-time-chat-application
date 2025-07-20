@@ -191,3 +191,217 @@ npm start
 ```bash
 # Run all tests
 npm test
+
+# Watch mode
+npm test:watch
+
+
+
+# Coverage report
+npm test:coverage
+
+
+
+# UI dashboard
+npm test:ui
+```
+
+
+
+## Available Scripts
+
+
+
+| Script | Purpose |
+|--------|---------|
+| `npm run dev` | Start with ts-node (new entry point) |
+| `npm run dev:legacy` | Start with legacy entry point |
+| `npm run dev:watch` | **Recommended**: Hot-reload development |
+| `npm run build` | Build server & client for production |
+| `npm run build:server` | Build server TypeScript only |
+| `npm run build:client` | Bundle client code only |
+| `npm run start` | Run production build |
+| `npm run test` | Run test suite once |
+| `npm run test:watch` | Watch mode for tests |
+| `npm run test:coverage` | Generate coverage report |
+| `npm run test:ui` | Vitest UI dashboard |
+| `npm run typecheck` | Check types without building |
+| `npm run lint:check` | Check linting issues |
+| `npm run clean` | Remove dist/ directory |
+
+
+
+## Architecture Overview
+
+
+
+### Layered Architecture
+
+
+
+```
+┌─────────────────────────────────────────┐
+│         Client (Socket.IO)              │
+├─────────────────────────────────────────┤
+│  Socket Event Handlers (typed)          │
+├─────────────────────────────────────────┤
+│  Services (UserService, MessageService) │
+├─────────────────────────────────────────┤
+│  Validation Layer (Zod schemas)         │
+├─────────────────────────────────────────┤
+│  Error Handling & Logging               │
+├─────────────────────────────────────────┤
+│  Config & Environment                   │
+└─────────────────────────────────────────┘
+```
+
+
+
+### Type Safety Levels
+
+
+
+```typescript
+// 1. Input Validation
+const joinRoomSchema = z.object({
+  username: usernameSchema,  // min 2, max 20, alphanumeric
+  room: roomSchema,          // min 1, max 50
+});
+
+
+
+// 2. Type-Safe Events
+interface ClientToServerEvents {
+  joinRoom: (data: JoinRoomPayload) => void;
+  chatMessage: (message: string) => void;
+}
+
+
+
+// 3. Service Layer (immutable)
+const user: User = Object.freeze({ 
+  id, username, room 
+});
+
+
+
+// 4. Error Handling
+type Result<T, E = AppError> = 
+  | { success: true; data: T }
+  | { success: false, error: E };
+```
+
+
+
+## Type System Features
+
+
+
+### Strict TypeScript Configuration
+```jsonc
+{
+  "strict": true,
+  "noImplicitAny": true,
+  "strictNullChecks": true,
+  "strictFunctionTypes": true,
+  "noUncheckedIndexedAccess": true,
+  "exactOptionalPropertyTypes": true,
+  "noImplicitReturns": true,
+  "noImplicitOverride": true
+}
+```
+
+
+
+### No `any` Usage
+Every variable, parameter, and return type has an explicit type.
+
+
+
+### Immutable Data
+```typescript
+// Readonly throughout the app
+interface User {
+  readonly id: string;
+  readonly username: string;
+  readonly room: string;
+}
+```
+
+
+
+### Discriminated Unions for Safety
+```typescript
+type Result<T, E = AppError> = 
+  | { success: true; data: T }
+  | { success: false, error: E };
+
+
+
+// Type guard enforced at compile time
+if (result.success) {
+  console.log(result.data);  // Guaranteed to exist
+} else {
+  console.log(result.error); // Guaranteed to exist
+}
+```
+
+
+
+## Key Services
+
+
+
+### UserService
+```typescript
+class UserService {
+  join(id: string, username: string, room: string): Result<User>
+  getById(id: string): User | undefined
+  leave(id: string): User | undefined
+  getRoomUsers(room: string): readonly User[]
+  isUsernameAvailable(username: string): boolean
+  getActiveRooms(): string[]
+}
+```
+
+
+
+### MessageService
+```typescript
+function formatMessage(username: string, text: string): FormattedMessage
+function createBotMessage(text: string): FormattedMessage
+function createWelcomeMessage(): FormattedMessage
+function createUserJoinedMessage(username: string): FormattedMessage
+function createUserLeftMessage(username: string): FormattedMessage
+```
+
+
+
+### Logger Service
+```typescript
+class Logger {
+  debug(message: string, data?: Record<string, unknown>): void
+  info(message: string, data?: Record<string, unknown>): void
+  warn(message: string, data?: Record<string, unknown>): void
+  error(message: string, error?: Error, data?: Record<string, unknown>): void
+  child(context: string): Logger  // Hierarchical contexts
+}
+```
+
+
+
+## Validation & Security
+
+
+
+### Input Validation with Zod
+
+
+
+All inputs are validated at the boundary:
+
+
+
+```typescript
+// Username: 2-20 chars, alphanumeric + underscore/hyphen
+const username = usernameSchema.parse(input);
