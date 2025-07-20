@@ -405,3 +405,201 @@ All inputs are validated at the boundary:
 ```typescript
 // Username: 2-20 chars, alphanumeric + underscore/hyphen
 const username = usernameSchema.parse(input);
+
+// Message: 1-1000 chars, XSS-sanitized
+const message = messageSchema.parse(input);
+// <script> becomes &lt;script&gt;
+
+
+
+// Room: 1-50 chars, alphanumeric + space/underscore/hyphen
+const room = roomSchema.parse(input);
+```
+
+
+
+### XSS Prevention
+```typescript
+.transform((val) => 
+  val
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;')
+)
+```
+
+
+
+### Security Headers
+- `X-Content-Type-Options: nosniff`
+- `X-Frame-Options: DENY`
+- `X-XSS-Protection: 1; mode=block`
+
+
+
+## Testing
+
+
+
+### Test Coverage
+- **Unit Tests**: UserService, MessageService, Validation schemas
+- **Integration Tests**: Socket event handlers
+- **Mocking**: Services properly mocked for isolation
+
+
+
+### Example Tests
+```typescript
+describe('UserService', () => {
+  it('should reject duplicate usernames (case-insensitive)', () => {
+    userService.join('socket-1', 'alice', 'general');
+    const result = userService.join('socket-2', 'ALICE', 'general');
+    
+    expect(result.success).toBe(false);
+    expect(result.error.code).toBe('USERNAME_TAKEN');
+  });
+});
+
+
+
+describe('Validation Schemas', () => {
+  it('should sanitize HTML to prevent XSS', () => {
+    const result = messageSchema.safeParse('<script>alert("xss")</script>');
+    
+    expect(result.success).toBe(true);
+    expect(result.data).toContain('&lt;script&gt;');
+  });
+});
+```
+
+
+
+## Logging Example
+
+
+
+```
+[INFO] 2026-01-05T10:34:01.993Z [UserService] User joined {
+  "userId": "socket-123",
+  "username": "alice",
+  "room": "general"
+}
+
+
+
+[WARN] 2026-01-05T10:34:05.123Z [SocketHandler] Join room validation failed {
+  "socketId": "socket-456",
+  "error": "Username is already taken"
+}
+
+
+
+[ERROR] 2026-01-05T10:34:10.456Z [Server] Socket error {
+  "socketId": "socket-789",
+  "error": {
+    "message": "Connection dropped",
+    "stack": "..."
+  }
+}
+```
+
+
+
+## Scalability Path
+
+
+
+### Current (Single Instance)
+```
+Client ←→ Socket.IO Server ←→ In-Memory Store
+```
+
+
+
+### Redis Adapter Ready
+```
+Client ←→ Socket.IO Server ₁ ─┐
+Client ←→ Socket.IO Server ₂ ─┼─→ Redis Adapter ←→ Shared State
+Client ←→ Socket.IO Server ₃ ─┘
+```
+
+
+
+**To add Redis:**
+```bash
+npm install @socket.io/redis-adapter redis
+
+
+
+# Update src/socket/server.ts
+import { createAdapter } from '@socket.io/redis-adapter';
+io.adapter(createAdapter(pubClient, subClient));
+```
+
+
+
+## Dependencies
+
+
+
+### Production
+| Package | Version | Purpose |
+|---------|---------|---------|
+| express | ^5.2.1 | Web framework |
+| socket.io | ^4.8.1 | Real-time communication |
+| moment-timezone | ^0.6.0 | Timezone handling |
+| **zod** | ^3.24.0 | **NEW**: Input validation |
+
+
+
+### Development
+| Package | Version | Purpose |
+|---------|---------|---------|
+| typescript | ^5.9.3 | Type system |
+| ts-node | ^10.9.2 | Run TypeScript directly |
+| nodemon | ^3.1.11 | Hot reload |
+| vitest | ^2.1.0 | **NEW**: Testing framework |
+| @vitest/ui | ^2.1.0 | **NEW**: Test UI |
+| webpack | ^5.103.0 | Bundling |
+
+
+
+## Migration from v1.0 to v2.0
+
+
+
+### Backward Compatibility
+The v1.0 code still works! You can:
+- Use `npm run dev:legacy` to run old code
+- Import from deprecated `src/utils/` (still available)
+- Use old `src/server.ts` as entry point
+
+
+
+### Migration Path
+```typescript
+// OLD (still works)
+import { userJoin, getCurrentUser } from './utils/users';
+import formatMessage from './utils/messages';
+
+
+
+// NEW (recommended)
+import { userService } from './services/user.service';
+import { messageService } from './services/message.service';
+
+
+
+// v2.0 benefits
+const result = userService.join(id, username, room);
+if (result.success) {
+  const user = result.data;  // Type-safe
+} else {
+  console.error(result.error.message);  // Type-safe errors
+}
+```
+
+
+
+## Using the Application
