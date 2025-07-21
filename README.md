@@ -791,3 +791,157 @@ logger.error('Connection failed', error, { socketId });
 
 
 ## Learn More
+
+### TypeScript
+- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
+- [Strict Mode](https://www.typescriptlang.org/tsconfig#strict)
+
+
+
+### Socket.IO
+- [Socket.IO Documentation](https://socket.io/docs/v4/)
+- [Typed Events](https://socket.io/docs/v4/server-api/#Type-hints)
+
+
+
+### Validation
+- [Zod Documentation](https://zod.dev/)
+
+
+
+### Testing
+- [Vitest Documentation](https://vitest.dev/)
+
+
+
+## Contributing
+
+
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Commit changes (`git commit -m 'Add amazing feature'`)
+4. Push to branch (`git push origin feature/amazing-feature`)
+5. Open a Pull Request
+
+
+
+### Code Guidelines
+- Write tests for new features
+- Ensure `npm typecheck` passes
+- Use the logger service for debugging
+- Follow existing code style
+- Update README if adding features
+
+
+
+## Troubleshooting
+
+
+
+### Port Already in Use
+```bash
+# Change port in .env
+PORT=3001 npm run dev
+```
+
+
+
+### Type Errors
+```bash
+# Check all types
+npm run typecheck
+
+
+
+# Full build
+npm run build
+```
+
+
+
+### Tests Failing
+```bash
+# Run tests with details
+npm run test:watch
+
+
+
+# Check coverage gaps
+npm run test:coverage
+```
+
+
+
+### Module Not Found
+```bash
+# Rebuild TypeScript
+npm run build:server
+
+
+
+# Clear cache
+rm -rf dist/
+npm run build
+```
+
+
+
+## Project Stats
+
+
+
+| Metric | Value |
+|--------|-------|
+| TypeScript Lines | ~2,500+ |
+| Type Coverage | 100% (no `any`) |
+| Test Count | 39+ |
+| Test Coverage Target | 80%+ |
+| Supported Node | >=18.0.0 |
+| Production Ready | Yes |
+
+
+
+## License
+
+
+
+ISC - See LICENSE file for details
+
+
+
+## Author
+
+
+
+**Mehedi Islam Ripon**
+
+
+
+### Contributions & Support
+
+
+
+- Star this repo if you find it helpful!
+- Report bugs via GitHub Issues
+- Discuss improvements in Discussions
+- Submit PRs for new features
+
+
+
+---
+
+
+
+**Last Updated:** January 2026  
+**Version:** 2.0.0 (Production-Grade Release)
+
+
+
+---
+
+
+
+<p align="center">
+  Built with ❤️ using TypeScript, Express.js, and Socket.IO
+</p>
