@@ -603,3 +603,191 @@ if (result.success) {
 
 
 ## Using the Application
+
+### 1. Start the Server
+```bash
+npm run dev:watch
+```
+
+
+
+### 2. Open in Browser
+Navigate to `http://localhost:3000`
+
+
+
+### 3. Join a Chat Room
+- Enter your **username** (2-20 characters)
+- Select a **room name**
+- Click "Join Room"
+
+
+
+### 4. Start Chatting
+- Type message and press Enter or click Send
+- See real-time updates from other users
+- View user list and timestamps
+
+
+
+### Available Rooms
+- general
+- random
+- tech
+- gaming
+- off-topic
+
+
+
+(Or create your own custom room name!)
+
+
+
+## Code Examples
+
+
+
+### Handling Socket Events (Type-Safe)
+
+
+
+```typescript
+// New v2.0 way (Recommended)
+import { TypedSocket, SocketEvents } from './types/socket.types';
+import { userService } from './services/user.service';
+
+
+
+socket.on(SocketEvents.JOIN_ROOM, (data: JoinRoomPayload) => {
+  const result = userService.join(socket.id, data.username, data.room);
+  
+  if (result.success) {
+    const user = result.data;
+    socket.join(user.room);
+    // Fully type-safe, no `any` type
+  } else {
+    socket.emit(SocketEvents.USERNAME_ERROR, result.error.message);
+    // Error type guaranteed
+  }
+});
+```
+
+
+
+### Using Validation
+
+
+
+```typescript
+import { validate, joinRoomSchema } from './validation/schemas';
+
+
+
+const validationResult = validate(joinRoomSchema, {
+  username: userInput,
+  room: roomInput
+});
+
+
+
+if (validationResult.success) {
+  const { username, room } = validationResult.data;
+  // Data is validated and typed
+} else {
+  console.error(validationResult.error.message);
+  // Error details are available
+}
+```
+
+
+
+### Using Services
+
+
+
+```typescript
+import { userService } from './services/user.service';
+import { messageService } from './services/message.service';
+import { createLogger } from './services/logger.service';
+
+
+
+const logger = createLogger('ChatHandler');
+
+
+
+// Type-safe user operations
+const users = userService.getRoomUsers(room);
+const count = userService.getRoomCount(room);
+
+
+
+// Type-safe messages
+const msg = messageService.format(username, text);
+const welcome = messageService.welcome();
+
+
+
+// Structured logging
+logger.info('Chat started', { username, room, userCount: count });
+logger.error('Connection failed', error, { socketId });
+```
+
+
+
+## Best Practices Implemented
+
+
+
+| Practice | Implementation |
+|----------|-----------------|
+| **Type Safety** | Strict TypeScript, no `any`, immutable types |
+| **Input Validation** | Zod schemas at all boundaries |
+| **Error Handling** | Custom typed error classes with codes |
+| **Logging** | Structured logging with levels & contexts |
+| **Testing** | 39+ tests with Vitest, mocking support |
+| **DI Ready** | Services accept interfaces for mocking |
+| **Separation of Concerns** | Handlers → Services → Validation → Storage |
+| **Security** | XSS sanitization, security headers |
+| **Configuration** | Centralized, environment-validated config |
+| **Documentation** | JSDoc comments, comprehensive README |
+| **Backward Compat** | Old code still works alongside new code |
+| **Scalability** | Redis adapter types included |
+
+
+
+## Future Enhancements
+
+
+
+### Short Term
+- [ ] Add Redis adapter for multi-instance scaling
+- [ ] Implement rate limiting using config
+- [ ] Add user authentication (JWT)
+- [ ] Private messaging between users
+- [ ] Message edit/delete functionality
+- [ ] Read receipts and typing indicators
+
+
+
+### Medium Term
+- [ ] Database integration (PostgreSQL/MongoDB)
+- [ ] Message persistence
+- [ ] User profiles and avatars
+- [ ] Message search
+- [ ] Reaction emojis
+- [ ] Thread replies
+
+
+
+### Long Term
+- [ ] File uploads/sharing
+- [ ] Video call integration
+- [ ] Message encryption
+- [ ] Analytics dashboard
+- [ ] Admin panel
+- [ ] Mobile app (React Native)
+
+
+
+## Learn More
