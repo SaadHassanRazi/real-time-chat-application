@@ -183,3 +183,71 @@ input:focus {
    background: #d9edf7;
    border-radius: 18px;
 }
+
+/* Join Page */
+.join-container {
+   max-width: 500px;
+   margin: 80px auto;
+   color: #fff;
+}
+
+
+
+.join-header {
+   text-align: center;
+   padding: 20px;
+   background: #3b3b4f;
+   border-top-left-radius: 5px;
+   border-top-right-radius: 5px;
+}
+
+
+
+.join-main {
+   padding: 30px 40px;
+   background: #323244;
+}
+
+
+
+.join-main p {
+   margin-bottom: 20px;
+}
+
+
+
+.join-main .form-control {
+   margin-bottom: 20px;
+}
+
+
+
+.join-main label {
+   display: block;
+   margin-bottom: 8px;
+}
+
+
+
+.join-main input[type='text'] {
+   font-size: 16px;
+   padding: 20px;
+   height: 40px;
+   border-radius: 5px;
+   border: none;
+   background: #d9edf7;
+   width: 100%;
+}
+
+
+
+.join-main select {
+   font-size: 16px;
+   padding: 10px;
+   height: 40px;
+   width: 100%;
+   border: none;
+   border-radius: 5px;
+   color: #757575;
+   background: #d9edf7;
+}
