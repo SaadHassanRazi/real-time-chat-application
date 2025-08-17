@@ -251,3 +251,79 @@ input:focus {
    color: #757575;
    background: #d9edf7;
 }
+
+.join-main .btn {
+   margin-top: 20px;
+   width: 30%;
+   padding: 10px;
+   border: none;
+   border-radius: 5px;
+   color: #34495e;
+   background: #b1d8eb;
+}
+
+
+
+@media (max-width: 700px) {
+   .chat-main {
+      display: block;
+   }
+
+
+
+   .chat-sidebar {
+      display: none;
+   }
+}
+
+
+
+@media only screen and (max-width: 426px) {
+   .join-main .btn {
+      width: 46%;
+      padding: 8px;
+   }
+}
+
+
+
+@media only screen and (max-width: 1138px) {
+   .chat-form-container input[type='text'] {
+      width: 60%;
+   }
+}
+
+
+
+@media only screen and (max-width: 464px) {
+   .chat-form-container input[type='text'] {
+      width: 100%;
+   }
+}
+
+
+
+.send-button {
+   cursor: pointer;
+   padding: 10px 30px;
+   border: none;
+   border-radius: 5px;
+   background: #b1d8eb;
+   color: #3f5163;
+   border: none;
+   border-radius: 25px;
+   font-size: 17px;
+   margin-left: 20px;
+}
+
+
+
+@media only screen and (max-width: 464px) {
+   .send-button {
+      margin-left: 0px;
+      margin-top: 10px;
+   }
+   .chat-messages {
+      min-height: 65vh;
+   }
+}
