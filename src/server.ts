@@ -1,0 +1,49 @@
+import express from "express";
+import http from "http";
+import { Server as SocketIOServer } from "socket.io";
+import path from "path";
+import formatMessage from "./utils/messages";
+import {
+   userJoin,
+   getCurrentUser,
+   userLeave,
+   getRoomUsers,
+} from "./utils/users";
+import { JoinRoomData } from "./types/index";
+
+
+
+// Initialize express app
+const app = express();
+const server = http.createServer(app);
+const io = new SocketIOServer(server);
+
+
+
+// Serve static files
+app.use(express.static(path.join(__dirname, "../public")));
+
+
+
+const BOT_NAME = "XeroxChat Bot";
+const PORT = process.env['PORT'] ?? 3000;
+
+
+
+/**
+ * Socket.IO connection handler
+ */
+io.on("connection", (socket) => {
+   /**
+    * Handle user joining a room
+    */
+   socket.on("joinRoom", (data: JoinRoomData) => {
+      const { username, room } = data;
+      const { error, user } = userJoin(socket.id, username, room);
+
+
+
+      if (error) {
+         socket.emit("usernameError", error);
+         return;
+      }
