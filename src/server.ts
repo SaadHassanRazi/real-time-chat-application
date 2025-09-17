@@ -47,3 +47,43 @@ io.on("connection", (socket) => {
          socket.emit("usernameError", error);
          return;
       }
+
+      if (!user) {
+         return;
+      }
+
+
+
+      socket.join(user.room);
+
+
+
+      // Welcome the current user
+      socket.emit("message", formatMessage(BOT_NAME, "Welcome to XeroxChat!"));
+
+
+
+      // Broadcast when a user joins
+      socket.broadcast
+         .to(user.room)
+         .emit(
+            "message",
+            formatMessage(BOT_NAME, `${user.username} has joined the chat!`)
+         );
+
+
+
+      // Send room users info to all users in room
+      io.to(user.room).emit("roomUsers", {
+         room: user.room,
+         users: getRoomUsers(user.room),
+      });
+   });
+
+
+
+   /**
+    * Handle chat message from user
+    */
+   socket.on("chatMessage", (msg: string) => {
+      const user = getCurrentUser(socket.id);
