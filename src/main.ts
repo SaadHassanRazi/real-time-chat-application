@@ -55,3 +55,58 @@ async function bootstrap(): Promise<void> {
     // Graceful shutdown
     const gracefulShutdown = async (signal: string): Promise<void> => {
       logger.info(`${signal} received, starting graceful shutdown...`);
+
+      // Close Socket.IO connections
+      io.close(() => {
+        logger.info('Socket.IO connections closed');
+      });
+
+
+
+      // Close HTTP server
+      server.close(() => {
+        logger.info('HTTP server closed');
+        process.exit(0);
+      });
+
+
+
+      // Force exit after timeout
+      setTimeout(() => {
+        logger.error('Forced shutdown due to timeout');
+        process.exit(1);
+      }, 10000);
+    };
+
+
+
+    process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+    process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+
+
+
+    // Handle uncaught exceptions
+    process.on('uncaughtException', (error) => {
+      logger.error('Uncaught exception', error);
+      process.exit(1);
+    });
+
+
+
+    process.on('unhandledRejection', (reason) => {
+      logger.error('Unhandled rejection', reason as Error);
+      process.exit(1);
+    });
+
+
+
+  } catch (error) {
+    logger.error('Failed to start server', error as Error);
+    process.exit(1);
+  }
+}
+
+
+
+// Start the server
+bootstrap();
