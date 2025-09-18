@@ -87,3 +87,48 @@ io.on("connection", (socket) => {
     */
    socket.on("chatMessage", (msg: string) => {
       const user = getCurrentUser(socket.id);
+
+      if (!user) {
+         return;
+      }
+
+
+
+      io.to(user.room).emit("message", formatMessage(user.username, msg));
+   });
+
+
+
+   /**
+    * Handle user disconnect
+    */
+   socket.on("disconnect", () => {
+      const user = userLeave(socket.id);
+
+
+
+      if (user) {
+         io.to(user.room).emit(
+            "message",
+            formatMessage(BOT_NAME, `${user.username} has left the chat!`)
+         );
+
+
+
+         // Send updated room users info
+         io.to(user.room).emit("roomUsers", {
+            room: user.room,
+            users: getRoomUsers(user.room),
+         });
+      }
+   });
+});
+
+
+
+/**
+ * Start the server
+ */
+server.listen(PORT, () => {
+   console.log(`🎯 Server is running on PORT: ${PORT}`);
+});
