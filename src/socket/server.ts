@@ -51,3 +51,53 @@ export function createSocketServer(
 
 
   const mergedOptions = { ...defaultOptions, ...options };
+
+  const io: TypedServer = new SocketIOServer<
+    ClientToServerEvents,
+    ServerToClientEvents,
+    InterServerEvents,
+    SocketData
+  >(httpServer, mergedOptions);
+
+
+
+  logger.info('Socket.IO server created', { 
+    cors: mergedOptions.cors,
+    pingTimeout: mergedOptions.pingTimeout 
+  });
+
+
+
+  return io;
+}
+
+
+
+/**
+ * Configure middleware for the Socket.IO server
+ */
+export function configureSocketMiddleware(io: TypedServer): void {
+  // Connection logging middleware
+  io.use((socket, next) => {
+    logger.debug('Socket connection attempt', {
+      socketId: socket.id,
+      address: socket.handshake.address,
+      userAgent: socket.handshake.headers['user-agent'],
+    });
+    next();
+  });
+
+
+
+  // Error handling middleware
+  io.use((socket, next) => {
+    socket.on('error', (error) => {
+      logger.error('Socket error in middleware', error, { socketId: socket.id });
+    });
+    next();
+  });
+
+
+
+  logger.info('Socket middleware configured');
+}
