@@ -45,3 +45,46 @@ export const roomSchema = z
     'Room name can only contain letters, numbers, spaces, underscores, and hyphens'
   )
   .transform((val) => val.trim());
+
+// ============================================
+// Message Validation
+// ============================================
+
+
+
+export const messageSchema = z
+  .string()
+  .min(1, 'Message cannot be empty')
+  .max(1000, 'Message must be at most 1000 characters')
+  .transform((val) => val.trim())
+  // Sanitize to prevent XSS
+  .transform((val) => 
+    val
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#x27;')
+  );
+
+
+
+// ============================================
+// Join Room Payload Validation
+// ============================================
+
+
+
+export const joinRoomSchema = z.object({
+  username: usernameSchema,
+  room: roomSchema,
+});
+
+
+
+export type JoinRoomInput = z.infer<typeof joinRoomSchema>;
+
+
+
+// ============================================
+// Chat Message Payload Validation
+// ============================================
