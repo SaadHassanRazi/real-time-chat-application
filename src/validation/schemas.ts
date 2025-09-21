@@ -88,3 +88,56 @@ export type JoinRoomInput = z.infer<typeof joinRoomSchema>;
 // ============================================
 // Chat Message Payload Validation
 // ============================================
+
+export const chatMessageSchema = z.object({
+  content: messageSchema,
+  timestamp: z.number().optional(),
+});
+
+
+
+export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
+
+
+
+// ============================================
+// Validation Helper
+// ============================================
+
+
+
+import { ValidationError } from '../types/errors';
+import { Result, success, failure } from '../types/errors';
+
+
+
+export function validate<T>(
+  schema: z.ZodSchema<T>,
+  data: unknown
+): Result<T, ValidationError> {
+  const result = schema.safeParse(data);
+  
+  if (!result.success) {
+    const issues = result.error.issues;
+    const firstError = issues[0];
+    return failure(
+      new ValidationError(
+        firstError?.message ?? 'Validation failed',
+        firstError?.path.join('.'),
+        { errors: issues }
+      )
+    );
+  }
+  
+  return success(result.data);
+}
+
+
+
+// Quick validators that return the data or throw
+export const validators = {
+  username: (value: unknown) => usernameSchema.parse(value),
+  room: (value: unknown) => roomSchema.parse(value),
+  message: (value: unknown) => messageSchema.parse(value),
+  joinRoom: (value: unknown) => joinRoomSchema.parse(value),
+} as const;
