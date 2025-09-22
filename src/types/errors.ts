@@ -61,3 +61,49 @@ export class AppError extends Error {
     Error.captureStackTrace(this, this.constructor);
     Object.setPrototypeOf(this, AppError.prototype);
   }
+
+  toJSON() {
+    return {
+      code: this.code,
+      message: this.message,
+      timestamp: this.timestamp.toISOString(),
+    };
+  }
+}
+
+
+
+// Validation error
+export class ValidationError extends AppError {
+  public readonly field: string | undefined;
+  public readonly details: Record<string, unknown> | undefined;
+
+
+
+  constructor(
+    message: string,
+    field?: string | undefined,
+    details?: Record<string, unknown> | undefined
+  ) {
+    super(message, ErrorCodes.VALIDATION_ERROR, 400);
+    this.field = field;
+    this.details = details;
+    Object.setPrototypeOf(this, ValidationError.prototype);
+  }
+}
+
+
+
+// User-related errors
+export class UserError extends AppError {
+  constructor(message: string, code: ErrorCode = ErrorCodes.USER_NOT_FOUND) {
+    super(message, code, 400);
+    Object.setPrototypeOf(this, UserError.prototype);
+  }
+}
+
+
+
+// Rate limit error
+export class RateLimitError extends AppError {
+  public readonly retryAfter: number;
