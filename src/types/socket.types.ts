@@ -90,3 +90,68 @@ export interface InterServerEvents {
 // ============================================
 // Socket Data (stored per connection)
 // ============================================
+
+export interface SocketData {
+  user?: User;
+  joinedAt?: Date;
+  lastActivity?: Date;
+}
+
+
+
+// ============================================
+// Typed Socket Instance
+// ============================================
+
+
+
+import { Server, Socket } from 'socket.io';
+
+
+
+export type TypedServer = Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>;
+
+
+
+export type TypedSocket = Socket<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>;
+
+
+
+// ============================================
+// Event Names as Constants (for consistency)
+// ============================================
+
+
+
+export const SocketEvents = {
+  // Client → Server
+  JOIN_ROOM: 'joinRoom',
+  CHAT_MESSAGE: 'chatMessage',
+  TYPING: 'typing',
+  LEAVE_ROOM: 'leaveRoom',
+  
+  // Server → Client
+  MESSAGE: 'message',
+  ROOM_USERS: 'roomUsers',
+  USERNAME_ERROR: 'usernameError',
+  USER_TYPING: 'userTyping',
+  ERROR: 'error',
+  
+  // Connection
+  CONNECTION: 'connection',
+  DISCONNECT: 'disconnect',
+} as const;
+
+
+
+export type SocketEventName = typeof SocketEvents[keyof typeof SocketEvents];
