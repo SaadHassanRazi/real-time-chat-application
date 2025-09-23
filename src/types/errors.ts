@@ -107,3 +107,38 @@ export class UserError extends AppError {
 // Rate limit error
 export class RateLimitError extends AppError {
   public readonly retryAfter: number;
+
+  constructor(message: string, retryAfter: number = 60) {
+    super(message, ErrorCodes.RATE_LIMIT_EXCEEDED, 429);
+    this.retryAfter = retryAfter;
+    Object.setPrototypeOf(this, RateLimitError.prototype);
+  }
+}
+
+
+
+// Type guard for AppError
+export function isAppError(error: unknown): error is AppError {
+  return error instanceof AppError;
+}
+
+
+
+// Error result type for function returns
+export type Result<T, E = AppError> = 
+  | { success: true; data: T }
+  | { success: false; error: E };
+
+
+
+// Helper to create success result
+export function success<T>(data: T): Result<T, never> {
+  return { success: true, data };
+}
+
+
+
+// Helper to create failure result
+export function failure<E>(error: E): Result<never, E> {
+  return { success: false, error };
+}
