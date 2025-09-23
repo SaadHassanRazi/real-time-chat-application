@@ -47,3 +47,55 @@ const queryParams = Qs.parse(location.search, {
 });
 const username: string = queryParams.username as string;
 const room: string = queryParams.room as string;
+
+// Initialize Socket.IO connection
+const socket = io();
+
+
+
+/**
+ * Handle username error (duplicate username)
+ */
+socket.on("usernameError", (msg: string) => {
+   alert(msg);
+   window.location.href = "/";
+});
+
+
+
+/**
+ * Emit join room event with username and room data
+ */
+socket.emit("joinRoom", { username, room });
+
+
+
+/**
+ * Handle room users update
+ */
+socket.on("roomUsers", (data: RoomUsersData) => {
+   outputRoomName(data.room);
+   outputUsers(data.users);
+});
+
+
+
+/**
+ * Handle incoming messages from server
+ */
+socket.on("message", (message: Message) => {
+   outputMessage(message);
+
+
+
+   // Auto-scroll to latest message
+   chatMessages.scrollTop = chatMessages.scrollHeight;
+});
+
+
+
+/**
+ * Handle chat form submission
+ */
+chatForm.addEventListener("submit", (e: SubmitEvent) => {
+   e.preventDefault();
