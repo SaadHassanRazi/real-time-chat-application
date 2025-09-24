@@ -58,3 +58,81 @@ const colors = {
 
 class Logger {
   private config: LoggerConfig;
+
+  constructor(config: Partial<LoggerConfig> = {}) {
+    this.config = {
+      level: config.level ?? LogLevel.DEBUG,
+      context: config.context,
+      enableColors: config.enableColors ?? process.env['NODE_ENV'] !== 'production',
+    };
+  }
+
+
+
+  private shouldLog(level: LogLevel): boolean {
+    return level >= this.config.level;
+  }
+
+
+
+  private formatMessage(entry: LogEntry): string {
+    const { enableColors } = this.config;
+    const levelColor = colors[entry.level.toLowerCase() as keyof typeof colors] || colors.reset;
+    
+    let output = '';
+    
+    if (enableColors) {
+      output += `${levelColor}[${entry.level}]${colors.reset} `;
+      output += `${entry.timestamp} `;
+      if (entry.context) {
+        output += `${colors.context}[${entry.context}]${colors.reset} `;
+      }
+      output += entry.message;
+    } else {
+      output += `[${entry.level}] ${entry.timestamp}`;
+      if (entry.context) {
+        output += ` [${entry.context}]`;
+      }
+      output += ` ${entry.message}`;
+    }
+    
+    return output;
+  }
+
+
+
+  private log(level: LogLevel, message: string, data?: Record<string, unknown>): void {
+    if (!this.shouldLog(level)) return;
+
+
+
+    const levelName = LogLevel[level] as keyof typeof LogLevel;
+    const entry: LogEntry = {
+      level: levelName,
+      message,
+      timestamp: new Date().toISOString(),
+      context: this.config.context,
+      data,
+    };
+
+
+
+    const formattedMessage = this.formatMessage(entry);
+    
+    switch (level) {
+      case LogLevel.ERROR:
+        console.error(formattedMessage, data ? JSON.stringify(data, null, 2) : '');
+        break;
+      case LogLevel.WARN:
+        console.warn(formattedMessage, data ? JSON.stringify(data, null, 2) : '');
+        break;
+      default:
+        console.log(formattedMessage, data ? JSON.stringify(data, null, 2) : '');
+    }
+  }
+
+
+
+  debug(message: string, data?: Record<string, unknown>): void {
+    this.log(LogLevel.DEBUG, message, data);
+  }
