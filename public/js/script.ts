@@ -99,3 +99,61 @@ socket.on("message", (message: Message) => {
  */
 chatForm.addEventListener("submit", (e: SubmitEvent) => {
    e.preventDefault();
+
+   const msgInput = (e.target as HTMLFormElement).elements.namedItem(
+      "msg"
+   ) as HTMLInputElement;
+   const msg = msgInput.value;
+
+
+
+   // Emit message to server
+   socket.emit("chatMessage", msg);
+
+
+
+   // Clear input and refocus
+   msgInput.value = "";
+   msgInput.focus();
+});
+
+
+
+/**
+ * Output message to the DOM
+ * @param message - The message object containing username, text, and time
+ */
+function outputMessage(message: Message): void {
+   const div = document.createElement("div");
+   div.classList.add("message");
+   div.innerHTML = `<p class="meta">${message.username} <span>${message.time}</span></p>
+   <p class="text">
+      ${message.text}
+   </p>`;
+
+
+
+   chatMessages.appendChild(div);
+}
+
+
+
+/**
+ * Update room name in the DOM
+ * @param roomName - The name of the current room
+ */
+function outputRoomName(roomNameValue: string): void {
+   roomName.innerHTML = roomNameValue;
+}
+
+
+
+/**
+ * Update users list in the DOM
+ * @param users - Array of users in the room
+ */
+function outputUsers(users: Array<{ username: string }>): void {
+   userList.innerHTML = `
+    ${users.map((user) => `<li>${user.username}</li>`).join("")}
+  `;
+}
