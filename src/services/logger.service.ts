@@ -136,3 +136,58 @@ class Logger {
   debug(message: string, data?: Record<string, unknown>): void {
     this.log(LogLevel.DEBUG, message, data);
   }
+
+  info(message: string, data?: Record<string, unknown>): void {
+    this.log(LogLevel.INFO, message, data);
+  }
+
+
+
+  warn(message: string, data?: Record<string, unknown>): void {
+    this.log(LogLevel.WARN, message, data);
+  }
+
+
+
+  error(message: string, error?: Error | unknown, data?: Record<string, unknown>): void {
+    const errorData: Record<string, unknown> = { ...data };
+    
+    if (error instanceof Error) {
+      errorData['error'] = {
+        message: error.message,
+        stack: error.stack,
+        name: error.name,
+      };
+    } else if (error) {
+      errorData['error'] = error;
+    }
+    
+    this.log(LogLevel.ERROR, message, errorData);
+  }
+
+
+
+  // Create a child logger with a specific context
+  child(context: string): Logger {
+    return new Logger({
+      ...this.config,
+      context: this.config.context ? `${this.config.context}:${context}` : context,
+    });
+  }
+}
+
+
+
+// Create default logger instance
+export const logger = new Logger({
+  level: config.env.NODE_ENV === 'production' ? LogLevel.INFO : LogLevel.DEBUG,
+});
+
+
+
+// Named loggers for different modules
+export const createLogger = (context: string): Logger => logger.child(context);
+
+
+
+export { Logger };
