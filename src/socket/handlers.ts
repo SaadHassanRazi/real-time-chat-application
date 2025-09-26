@@ -66,3 +66,79 @@ export function handleJoinRoom(
     socket.emit(SocketEvents.USERNAME_ERROR, joinResult.error.message);
     return;
   }
+
+  const user = joinResult.data;
+  
+  // Store user data in socket
+  socket.data.user = user;
+  socket.data.joinedAt = new Date();
+
+
+
+  // Join the socket.io room
+  socket.join(user.room);
+
+
+
+  // Welcome the current user
+  socket.emit(SocketEvents.MESSAGE, messageService.welcome());
+
+
+
+  // Broadcast to others in room
+  socket.broadcast
+    .to(user.room)
+    .emit(SocketEvents.MESSAGE, messageService.userJoined(user.username));
+
+
+
+  // Update room users list
+  broadcastRoomUsers(io, user.room);
+
+
+
+  logger.info('User joined room successfully', { 
+    userId: socket.id, 
+    username: user.username, 
+    room: user.room 
+  });
+}
+
+
+
+/**
+ * Handle incoming chat message
+ */
+export function handleChatMessage(
+  io: TypedServer,
+  socket: TypedSocket,
+  msg: string
+): void {
+  const user = socket.data.user ?? userService.getById(socket.id);
+
+
+
+  if (!user) {
+    logger.warn('Message from unknown user', { socketId: socket.id });
+    socket.emit(SocketEvents.ERROR, {
+      code: 'USER_NOT_FOUND',
+      message: 'You must join a room first',
+    });
+    return;
+  }
+
+
+
+  // Validate message
+  const validationResult = validate(messageSchema, msg);
+  if (!validationResult.success) {
+    logger.warn('Message validation failed', {
+      socketId: socket.id,
+      error: validationResult.error.message,
+    });
+    socket.emit(SocketEvents.ERROR, {
+      code: 'INVALID_MESSAGE',
+      message: validationResult.error.message,
+    });
+    return;
+  }
