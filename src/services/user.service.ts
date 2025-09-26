@@ -118,3 +118,85 @@ export class UserService {
     logger.info('User joined', { userId: id, username, room });
     return success(user);
   }
+
+  /**
+   * Get user by socket ID
+   */
+  getById(id: string): User | undefined {
+    return this.store.findById(id);
+  }
+
+
+
+  /**
+   * Get user by username
+   */
+  getByUsername(username: string): User | undefined {
+    return this.store.findByUsername(username);
+  }
+
+
+
+  /**
+   * Remove user when they disconnect
+   */
+  leave(id: string): User | undefined {
+    const user = this.store.remove(id);
+    if (user) {
+      logger.info('User left', { userId: id, username: user.username, room: user.room });
+    }
+    return user;
+  }
+
+
+
+  /**
+   * Get all users in a specific room
+   */
+  getRoomUsers(room: string): readonly User[] {
+    return this.store.findByRoom(room);
+  }
+
+
+
+  /**
+   * Get total user count
+   */
+  getTotalCount(): number {
+    return this.store.count();
+  }
+
+
+
+  /**
+   * Get room count
+   */
+  getRoomCount(room: string): number {
+    return this.store.findByRoom(room).length;
+  }
+
+
+
+  /**
+   * Check if username is available
+   */
+  isUsernameAvailable(username: string): boolean {
+    return !this.store.findByUsername(username);
+  }
+
+
+
+  /**
+   * Get all active rooms
+   */
+  getActiveRooms(): string[] {
+    const rooms = new Set<string>();
+    this.store.getAll().forEach((user) => rooms.add(user.room));
+    return Array.from(rooms);
+  }
+}
+
+
+
+// Singleton instance for the application
+export const userService = new UserService();
