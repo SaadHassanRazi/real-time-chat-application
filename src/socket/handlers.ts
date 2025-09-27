@@ -206,3 +206,63 @@ export function handleDisconnect(io: TypedServer, socket: TypedSocket): void {
       SocketEvents.MESSAGE,
       messageService.userLeft(user.username)
     );
+
+    // Update room users list
+    broadcastRoomUsers(io, user.room);
+
+
+
+    logger.info('User disconnected', { 
+      userId: socket.id, 
+      username: user.username, 
+      room: user.room 
+    });
+  }
+}
+
+
+
+/**
+ * Register all socket event handlers
+ */
+export function registerSocketHandlers(io: TypedServer): void {
+  io.on(SocketEvents.CONNECTION, (socket: TypedSocket) => {
+    logger.debug('New connection', { socketId: socket.id });
+
+
+
+    // Register event handlers
+    socket.on(SocketEvents.JOIN_ROOM, (data) => {
+      handleJoinRoom(io, socket, data);
+    });
+
+
+
+    socket.on(SocketEvents.CHAT_MESSAGE, (msg) => {
+      handleChatMessage(io, socket, msg);
+    });
+
+
+
+    socket.on(SocketEvents.TYPING, (data) => {
+      handleTyping(socket, data);
+    });
+
+
+
+    socket.on(SocketEvents.DISCONNECT, () => {
+      handleDisconnect(io, socket);
+    });
+
+
+
+    // Error handling for this socket
+    socket.on('error', (error) => {
+      logger.error('Socket error', error, { socketId: socket.id });
+    });
+  });
+
+
+
+  logger.info('Socket handlers registered');
+}
