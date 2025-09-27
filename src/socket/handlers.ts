@@ -142,3 +142,67 @@ export function handleChatMessage(
     });
     return;
   }
+
+  const sanitizedMessage = validationResult.data;
+
+
+
+  // Update last activity
+  socket.data.lastActivity = new Date();
+
+
+
+  // Broadcast message to room
+  io.to(user.room).emit(
+    SocketEvents.MESSAGE,
+    messageService.format(user.username, sanitizedMessage)
+  );
+
+
+
+  logger.debug('Message sent', { 
+    username: user.username, 
+    room: user.room,
+    messageLength: sanitizedMessage.length 
+  });
+}
+
+
+
+/**
+ * Handle user typing indicator
+ */
+export function handleTyping(
+  socket: TypedSocket,
+  data: { isTyping: boolean }
+): void {
+  const user = socket.data.user ?? userService.getById(socket.id);
+
+
+
+  if (!user) return;
+
+
+
+  socket.broadcast.to(user.room).emit(SocketEvents.USER_TYPING, {
+    username: user.username,
+    isTyping: data.isTyping,
+  });
+}
+
+
+
+/**
+ * Handle user disconnect
+ */
+export function handleDisconnect(io: TypedServer, socket: TypedSocket): void {
+  const user = userService.leave(socket.id);
+
+
+
+  if (user) {
+    // Notify room
+    io.to(user.room).emit(
+      SocketEvents.MESSAGE,
+      messageService.userLeft(user.username)
+    );
