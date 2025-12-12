@@ -51,3 +51,64 @@ export function createApp(): Application {
 
   // Serve static files
   app.use(express.static(path.join(__dirname, '../../public')));
+
+  // Health check endpoint
+  app.get('/health', (_req: Request, res: Response) => {
+    res.json({
+      status: 'healthy',
+      timestamp: new Date().toISOString(),
+      uptime: process.uptime(),
+    });
+  });
+
+
+
+  // API routes placeholder
+  app.get('/api/v1/status', (_req: Request, res: Response) => {
+    res.json({
+      version: '1.0.0',
+      status: 'running',
+    });
+  });
+
+
+
+  // 404 handler
+  app.use((_req: Request, _res: Response, next: NextFunction) => {
+    next(new AppError('Not Found', ErrorCodes.INTERNAL_ERROR, 404));
+  });
+
+
+
+  // Global error handler
+  app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+    if (isAppError(err)) {
+      logger.warn('Application error', { 
+        code: err.code, 
+        message: err.message,
+        statusCode: err.statusCode 
+      });
+      
+      res.status(err.statusCode).json({
+        error: {
+          code: err.code,
+          message: err.message,
+        },
+      });
+    } else {
+      logger.error('Unexpected error', err);
+      
+      res.status(500).json({
+        error: {
+          code: ErrorCodes.INTERNAL_ERROR,
+          message: 'Internal server error',
+        },
+      });
+    }
+  });
+
+
+
+  logger.info('Express application created');
+  return app;
+}
