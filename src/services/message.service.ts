@@ -41,3 +41,49 @@ export function formatMessage(
     time: moment().tz(timezone).format(format),
   });
 }
+
+/**
+ * Create a system message from the bot
+ */
+export function createBotMessage(text: string): FormattedMessage {
+  return formatMessage(config.app.botName, text);
+}
+
+
+
+/**
+ * Create a welcome message
+ */
+export function createWelcomeMessage(): FormattedMessage {
+  return createBotMessage(`Welcome to ${config.app.name}!`);
+}
+
+
+
+/**
+ * Create a user joined message
+ */
+export function createUserJoinedMessage(username: string): FormattedMessage {
+  return createBotMessage(`${username} has joined the chat!`);
+}
+
+
+
+/**
+ * Create a user left message
+ */
+export function createUserLeftMessage(username: string): FormattedMessage {
+  return createBotMessage(`${username} has left the chat!`);
+}
+
+
+
+// Message service class for more complex scenarios
+export class MessageService {
+  private readonly options: Required<MessageOptions>;
+
+
+
+  constructor(options: MessageOptions = {}) {
+    this.options = { ...DEFAULT_OPTIONS, ...options };
+  }
