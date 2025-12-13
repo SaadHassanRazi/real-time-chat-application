@@ -87,3 +87,37 @@ export class MessageService {
   constructor(options: MessageOptions = {}) {
     this.options = { ...DEFAULT_OPTIONS, ...options };
   }
+
+  format(username: string, text: string): FormattedMessage {
+    return formatMessage(username, text, this.options);
+  }
+
+
+
+  botMessage(text: string): FormattedMessage {
+    return this.format(config.app.botName, text);
+  }
+
+
+
+  welcome(): FormattedMessage {
+    return this.botMessage(`Welcome to ${config.app.name}!`);
+  }
+
+
+
+  userJoined(username: string): FormattedMessage {
+    return this.botMessage(`${username} has joined the chat!`);
+  }
+
+
+
+  userLeft(username: string): FormattedMessage {
+    return this.botMessage(`${username} has left the chat!`);
+  }
+}
+
+
+
+// Export singleton instance
+export const messageService = new MessageService();
