@@ -36,3 +36,45 @@ vi.mock('../../src/services/message.service', () => ({
 describe('Socket Handlers', () => {
   let mockIo: any;
   let mockSocket: any;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+
+
+    mockSocket = {
+      id: 'socket-123',
+      data: {},
+      join: vi.fn(),
+      emit: vi.fn(),
+      broadcast: {
+        to: vi.fn(() => ({
+          emit: vi.fn(),
+        })),
+      },
+      on: vi.fn(),
+    };
+
+
+
+    mockIo = {
+      to: vi.fn(() => ({
+        emit: vi.fn(),
+      })),
+      on: vi.fn(),
+    };
+  });
+
+
+
+  describe('handleJoinRoom', () => {
+    it('should emit error for invalid username', () => {
+      handleJoinRoom(mockIo, mockSocket, { username: 'a', room: 'general' });
+
+
+
+      expect(mockSocket.emit).toHaveBeenCalledWith(
+        'usernameError',
+        expect.stringContaining('at least 2 characters')
+      );
+    });
