@@ -49,3 +49,45 @@ describe('Message Service', () => {
       expect(Object.isFrozen(message)).toBe(true);
     });
   });
+
+  describe('createBotMessage', () => {
+    it('should create message from bot', () => {
+      const message = createBotMessage('System message');
+
+
+
+      expect(message.username).toBe('XeroxChat Bot');
+      expect(message.text).toBe('System message');
+    });
+  });
+
+
+
+  describe('createWelcomeMessage', () => {
+    it('should create welcome message', () => {
+      const message = createWelcomeMessage();
+
+
+
+      expect(message.text).toContain('Welcome');
+    });
+  });
+
+
+
+  describe('createUserJoinedMessage', () => {
+    it('should create user joined message', () => {
+      const message = createUserJoinedMessage('alice');
+
+
+
+      expect(message.text).toContain('alice');
+      expect(message.text).toContain('joined');
+    });
+  });
+
+
+
+  describe('createUserLeftMessage', () => {
+    it('should create user left message', () => {
+      const message = createUserLeftMessage('alice');
