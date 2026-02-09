@@ -78,3 +78,40 @@ describe('Socket Handlers', () => {
         expect.stringContaining('at least 2 characters')
       );
     });
+
+    it('should emit error for invalid room', () => {
+      handleJoinRoom(mockIo, mockSocket, { username: 'alice', room: '' });
+
+
+
+      expect(mockSocket.emit).toHaveBeenCalledWith(
+        'usernameError',
+        expect.stringContaining('required')
+      );
+    });
+  });
+
+
+
+  describe('handleChatMessage', () => {
+    it('should emit error when user not found', () => {
+      mockSocket.data.user = undefined;
+      
+      // Access the mocked module
+      const mockedUserService = userServiceModule.userService as unknown as {
+        getById: ReturnType<typeof vi.fn>;
+      };
+      mockedUserService.getById.mockReturnValue(undefined);
+
+
+
+      handleChatMessage(mockIo, mockSocket, 'Hello');
+
+
+
+      expect(mockSocket.emit).toHaveBeenCalledWith('error', expect.objectContaining({
+        code: 'USER_NOT_FOUND',
+      }));
+    });
+  });
+});
