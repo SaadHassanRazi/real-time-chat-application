@@ -44,3 +44,48 @@ describe('Validation Schemas', () => {
       expect(usernameSchema.safeParse('user name').success).toBe(false);
       expect(usernameSchema.safeParse('user!').success).toBe(false);
     });
+
+    it('should trim whitespace', () => {
+      const result = usernameSchema.safeParse('  alice  ');
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data).toBe('alice');
+      }
+    });
+  });
+
+
+
+  describe('roomSchema', () => {
+    it('should accept valid room names', () => {
+      expect(roomSchema.safeParse('general').success).toBe(true);
+      expect(roomSchema.safeParse('Room 123').success).toBe(true);
+      expect(roomSchema.safeParse('my-room_name').success).toBe(true);
+    });
+
+
+
+    it('should reject empty room names', () => {
+      expect(roomSchema.safeParse('').success).toBe(false);
+    });
+
+
+
+    it('should reject room names with special characters', () => {
+      expect(roomSchema.safeParse('room@name').success).toBe(false);
+    });
+  });
+
+
+
+  describe('messageSchema', () => {
+    it('should accept valid messages', () => {
+      expect(messageSchema.safeParse('Hello!').success).toBe(true);
+      expect(messageSchema.safeParse('A').success).toBe(true);
+    });
+
+
+
+    it('should reject empty messages', () => {
+      expect(messageSchema.safeParse('').success).toBe(false);
+    });
