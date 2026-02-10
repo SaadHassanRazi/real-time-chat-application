@@ -91,3 +91,42 @@ describe('Message Service', () => {
   describe('createUserLeftMessage', () => {
     it('should create user left message', () => {
       const message = createUserLeftMessage('alice');
+
+      expect(message.text).toContain('alice');
+      expect(message.text).toContain('left');
+    });
+  });
+
+
+
+  describe('MessageService class', () => {
+    let service: MessageService;
+
+
+
+    beforeEach(() => {
+      service = new MessageService();
+    });
+
+
+
+    it('should format messages', () => {
+      const message = service.format('alice', 'Hello');
+
+
+
+      expect(message.username).toBe('alice');
+      expect(message.text).toBe('Hello');
+    });
+
+
+
+    it('should create bot messages', () => {
+      const message = service.botMessage('Test');
+
+
+
+      expect(message.username).toBe('XeroxChat Bot');
+    });
+  });
+});
