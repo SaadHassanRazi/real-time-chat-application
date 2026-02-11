@@ -89,3 +89,63 @@ describe('Validation Schemas', () => {
     it('should reject empty messages', () => {
       expect(messageSchema.safeParse('').success).toBe(false);
     });
+
+    it('should reject too long messages', () => {
+      expect(messageSchema.safeParse('a'.repeat(1001)).success).toBe(false);
+    });
+
+
+
+    it('should sanitize HTML to prevent XSS', () => {
+      const result = messageSchema.safeParse('<script>alert("xss")</script>');
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data).not.toContain('<script>');
+        expect(result.data).toContain('&lt;script&gt;');
+      }
+    });
+  });
+
+
+
+  describe('joinRoomSchema', () => {
+    it('should accept valid join room data', () => {
+      const result = joinRoomSchema.safeParse({
+        username: 'alice',
+        room: 'general',
+      });
+      expect(result.success).toBe(true);
+    });
+
+
+
+    it('should reject invalid data', () => {
+      expect(joinRoomSchema.safeParse({ username: 'a' }).success).toBe(false);
+      expect(joinRoomSchema.safeParse({ room: 'general' }).success).toBe(false);
+    });
+  });
+
+
+
+  describe('validate helper', () => {
+    it('should return success result for valid data', () => {
+      const result = validate(usernameSchema, 'alice');
+      
+      expect(result.success).toBe(true);
+      if (result.success) {
+        expect(result.data).toBe('alice');
+      }
+    });
+
+
+
+    it('should return failure result for invalid data', () => {
+      const result = validate(usernameSchema, 'a');
+      
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.message).toContain('at least 2 characters');
+      }
+    });
+  });
+});
