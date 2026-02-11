@@ -60,3 +60,56 @@ describe('UserService', () => {
       expect(result.success).toBe(false);
     });
   });
+
+  describe('getById', () => {
+    it('should return user by socket id', () => {
+      userService.join('socket-1', 'alice', 'general');
+
+
+
+      const user = userService.getById('socket-1');
+
+
+
+      expect(user).toBeDefined();
+      expect(user?.username).toBe('alice');
+    });
+
+
+
+    it('should return undefined for non-existent user', () => {
+      const user = userService.getById('non-existent');
+
+
+
+      expect(user).toBeUndefined();
+    });
+  });
+
+
+
+  describe('leave', () => {
+    it('should remove user and return their data', () => {
+      userService.join('socket-1', 'alice', 'general');
+
+
+
+      const user = userService.leave('socket-1');
+
+
+
+      expect(user).toBeDefined();
+      expect(user?.username).toBe('alice');
+      expect(userService.getById('socket-1')).toBeUndefined();
+    });
+
+
+
+    it('should return undefined for non-existent user', () => {
+      const user = userService.leave('non-existent');
+
+
+
+      expect(user).toBeUndefined();
+    });
+  });
