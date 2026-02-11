@@ -113,3 +113,70 @@ describe('UserService', () => {
       expect(user).toBeUndefined();
     });
   });
+
+  describe('getRoomUsers', () => {
+    it('should return all users in a room', () => {
+      userService.join('socket-1', 'alice', 'general');
+      userService.join('socket-2', 'bob', 'general');
+      userService.join('socket-3', 'charlie', 'random');
+
+
+
+      const users = userService.getRoomUsers('general');
+
+
+
+      expect(users).toHaveLength(2);
+      expect(users.map((u) => u.username)).toContain('alice');
+      expect(users.map((u) => u.username)).toContain('bob');
+    });
+
+
+
+    it('should return empty array for empty room', () => {
+      const users = userService.getRoomUsers('empty-room');
+
+
+
+      expect(users).toHaveLength(0);
+    });
+  });
+
+
+
+  describe('isUsernameAvailable', () => {
+    it('should return true for available username', () => {
+      expect(userService.isUsernameAvailable('alice')).toBe(true);
+    });
+
+
+
+    it('should return false for taken username', () => {
+      userService.join('socket-1', 'alice', 'general');
+
+
+
+      expect(userService.isUsernameAvailable('alice')).toBe(false);
+      expect(userService.isUsernameAvailable('ALICE')).toBe(false);
+    });
+  });
+
+
+
+  describe('getActiveRooms', () => {
+    it('should return all active rooms', () => {
+      userService.join('socket-1', 'alice', 'general');
+      userService.join('socket-2', 'bob', 'random');
+
+
+
+      const rooms = userService.getActiveRooms();
+
+
+
+      expect(rooms).toHaveLength(2);
+      expect(rooms).toContain('general');
+      expect(rooms).toContain('random');
+    });
+  });
+});
